@@ -1,15 +1,41 @@
 .grid {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-areas: "filters catalog";
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: 24px;
 }
 
+.grid > aside { grid-area: filters; }
+.list { grid-area: catalog; container-type: inline-size; }
+
+.heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+.cards > article { flex: 0 0 100%; }
+
+@container (min-width: 456px) {
+  .cards > article { flex-basis: calc((100% - var(--space)) / 2); }
+}
+
+@container (min-width: 692px) {
+  .cards > article { flex-basis: calc((100% - 2 * var(--space)) / 3); }
 }
 
 @media (max-width: 768px) {
-  .grid { grid-template-columns: 1fr; }
+  .grid {
+    grid-template-areas: "filters" "catalog";
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

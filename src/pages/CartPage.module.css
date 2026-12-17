@@ -7,6 +7,7 @@
 
 .item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px;
@@ -36,6 +37,8 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   justify-content: space-between;
   padding: 6px 0;
   font-size: 15px;
@@ -43,7 +46,7 @@
 .discount { color: var(--color-danger); }
 .grand { font-size: 18px; font-weight: 700; border-top: 2px solid var(--color-text); margin-top: 6px; padding-top: 10px; }
 
-.actions { display: flex; gap: 12px; justify-content: flex-end; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
 .clear {
   padding: 10px 16px;
   background: var(--color-bg);
@@ -58,4 +61,13 @@
   text-decoration: none;
   border-radius: 8px;
   font-weight: 600;
+}
+
+@media (max-width: 540px) {
+  .title { flex: 1 1 calc(100% - 48px); overflow-wrap: anywhere; }
+  .remove { order: 1; width: 36px; height: 36px; }
+  .qty { order: 2; }
+  .qty button { width: 36px; height: 36px; }
+  .sum { order: 3; margin-left: auto; }
+  .actions { justify-content: space-between; }
 }

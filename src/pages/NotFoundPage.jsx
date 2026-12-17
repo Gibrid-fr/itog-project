@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
+import styles from "./NotFoundPage.module.css";
 
 export default function NotFoundPage() {
   return (
-    <div style={{ textAlign: "center", padding: "60px 16px" }}>
-      <h1 style={{ fontSize: 64, margin: 0 }}>404</h1>
+    <section className={styles.page}>
+      <h2>404</h2>
       <p>Страница не найдена</p>
-      <Link to="/" style={{ color: "#3b82f6" }}>← На главную</Link>
-    </div>
+      <Link to="/">← На главную</Link>
+    </section>
   );
 }

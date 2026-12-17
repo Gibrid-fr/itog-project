@@ -3,12 +3,13 @@
   --color-surface: #ffffff;
   --color-text: #111827;
   --color-muted: #6b7280;
-  --color-primary: #3b82f6;
+  --color-primary: #2563eb;
   --color-primary-dark: #2563eb;
-  --color-danger: #ef4444;
+  --color-danger: #be2436;
   --color-border: #e5e7eb;
   --radius: 10px;
   --space: 16px;
+  --font-body: system-ui, sans-serif;
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
@@ -16,7 +17,7 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
   background: var(--color-bg);
   color: var(--color-text);
 }

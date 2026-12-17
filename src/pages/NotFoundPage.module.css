@@ -1,0 +1,3 @@
+.page { text-align: center; padding: 60px var(--space); }
+.page h2 { font-size: 64px; margin: 0; }
+.page a { color: var(--color-primary-dark); }
