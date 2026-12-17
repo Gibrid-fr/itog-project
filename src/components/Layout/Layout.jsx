@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 import styles from "./Layout.module.css";
 
 export default function Layout() {

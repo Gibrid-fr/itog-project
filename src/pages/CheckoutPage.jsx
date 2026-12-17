@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../hooks/useCart";
 import { validateFullName, validateEmail, validatePhone, validateAddress } from "../utils/validators";
 import styles from "./CheckoutPage.module.css";
 
@@ -15,6 +15,7 @@ export default function CheckoutPage() {
   });
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const overLimit = values.comment.length > COMMENT_LIMIT;
 
   const errors = {
     fullName: validateFullName(values.fullName),
@@ -71,6 +72,7 @@ export default function CheckoutPage() {
       <Field
         label="Телефон"
         name="phone"
+        type="tel"
         value={values.phone}
         onChange={(v) => setField("phone", v)}
         onBlur={() => markTouched("phone")}
@@ -99,16 +101,18 @@ export default function CheckoutPage() {
         <span>Комментарий к заказу</span>
         <textarea
           value={values.comment}
-          onChange={(e) => {
-            if (e.target.value.length <= COMMENT_LIMIT) setField("comment", e.target.value);
-          }}
+          onChange={(e) => setField("comment", e.target.value)}
           rows={3}
-          maxLength={COMMENT_LIMIT}
-          aria-describedby="comment-counter"
+          aria-describedby={overLimit ? "comment-counter comment-warning" : "comment-counter"}
         />
         <small id="comment-counter" className={styles.counter}>
           {values.comment.length} / {COMMENT_LIMIT}
         </small>
+        {overLimit && (
+          <span id="comment-warning" className={styles.error} role="alert">
+            Рекомендуем сократить комментарий до {COMMENT_LIMIT} символов. Заказ можно отправить и так.
+          </span>
+        )}
       </label>
 
       <button type="submit" className={styles.submit}>Оформить заказ</button>

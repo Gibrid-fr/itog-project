@@ -10,11 +10,16 @@ const PRODUCTS = [
 
 const delay = (ms, signal) =>
   new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal?.addEventListener("abort", () => {
+    signal?.throwIfAborted();
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", cancel);
+      resolve();
+    }, ms);
+    function cancel() {
       clearTimeout(timer);
-      reject(new DOMException("Aborted", "AbortError"));
-    });
+      reject(signal.reason);
+    }
+    signal?.addEventListener("abort", cancel, { once: true });
   });
 
 export async function fetchProducts({ search = "", signal } = {}) {

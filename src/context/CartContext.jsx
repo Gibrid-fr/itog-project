@@ -1,13 +1,22 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { CartContext } from "./cart";
 
-const CartContext = createContext(null);
 const STORAGE_KEY = "shop_cart_v1";
 
 // Ленивая инициализация + защита от битого JSON
 function loadCart() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const items = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(items)) return [];
+    const seen = new Set();
+    return items.filter((item) => {
+      if (!Number.isSafeInteger(item?.productId) || seen.has(item.productId)) return false;
+      if (typeof item.title !== "string" || !Number.isFinite(item.price) || item.price < 0) return false;
+      if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) return false;
+      seen.add(item.productId);
+      return true;
+    });
   } catch {
     return [];
   }
@@ -17,7 +26,11 @@ export function CartProvider({ children }) {
   const [cart, setCart] = useState(() => loadCart());
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Если браузер запретил запись, корзина продолжает работать в памяти.
+    }
   }, [cart]);
 
   function addToCart(product) {
@@ -53,11 +66,4 @@ export function CartProvider({ children }) {
 
   const value = { cart, addToCart, changeQty, removeItem, clearCart };
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-}
-
-// Кастомный хук с проверкой провайдера
-export function useCart() {
-  const ctx = useContext(CartContext);
-  if (!ctx) throw new Error("useCart must be used within CartProvider");
-  return ctx;
 }

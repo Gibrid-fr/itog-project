@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useRequest } from "../hooks/useRequest";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { fetchProductById } from "../api/client";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../hooks/useCart";
 import { formatRub } from "../utils/formatters";
 import { Loader, ErrorState } from "../components/StatusView/StatusView";
 import ProductImage from "../components/ProductImage";
@@ -13,33 +13,20 @@ export default function DetailsPage() {
   const location = useLocation();
   const { addToCart } = useCart();
 
-  const [product, setProduct] = useState(null);
-  const [status, setStatus] = useState("loading");
-  const [error, setError] = useState("");
+  const { data: product, status, error, retry } = useRequest(fetchProductById, id);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    setStatus("loading");
-    fetchProductById(id, { signal: controller.signal })
-      .then((data) => {
-        setProduct(data);
-        setStatus("success");
-      })
-      .catch((err) => {
-        if (err.name === "AbortError") return;
-        setError(err.message);
-        setStatus("error");
-      });
-    return () => controller.abort();
-  }, [id]);
+  function goBack() {
+    navigate(location.state?.from ?? "/", { replace: true });
+  }
 
   if (status === "loading") return <Loader />;
-  if (status === "error") return <ErrorState message={error} />;
-
-  // Кнопка «Назад»: возврат с сохранением контекста (если пришли из списка)
-  function goBack() {
-    if (location.state?.from) navigate(location.state.from);
-    else navigate(-1);
+  if (status === "error") {
+    return (
+      <>
+        <button onClick={goBack} className={styles.back}>← Назад</button>
+        <ErrorState message={error} onRetry={retry} />
+      </>
+    );
   }
 
   return (

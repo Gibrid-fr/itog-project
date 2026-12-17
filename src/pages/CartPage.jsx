@@ -1,25 +1,14 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../hooks/useCart";
+import { calculateTotals, DISCOUNT_PERCENT, VAT_PERCENT } from "../utils/calculations";
 import { formatRub } from "../utils/formatters";
 import styles from "./CartPage.module.css";
-
-const DISCOUNT_THRESHOLD = 50000; // скидка при сумме > 50 000 ₽
-const DISCOUNT_PERCENT = 5;
-const VAT_RATE = 0.22;
 
 export default function CartPage() {
   const { cart, changeQty, removeItem, clearCart } = useCart();
 
-  // Мемоизированные расчёты
-  const totals = useMemo(() => {
-    const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
-    const discount = subtotal > DISCOUNT_THRESHOLD ? subtotal * (DISCOUNT_PERCENT / 100) : 0;
-    const afterDiscount = subtotal - discount;
-    const vat = afterDiscount * VAT_RATE;
-    const total = afterDiscount + vat;
-    return { subtotal, discount, afterDiscount, vat, total };
-  }, [cart]);
+  const totals = useMemo(() => calculateTotals(cart), [cart]);
 
   if (cart.length === 0) {
     return (
@@ -38,22 +27,22 @@ export default function CartPage() {
           <li key={item.productId} className={styles.item}>
             <span className={styles.title}>{item.title}</span>
             <div className={styles.qty}>
-              <button onClick={() => changeQty(item.productId, -1)}>−</button>
+              <button aria-label={`Уменьшить количество «${item.title}»`} onClick={() => changeQty(item.productId, -1)}>−</button>
               <span>{item.quantity}</span>
-              <button onClick={() => changeQty(item.productId, +1)}>+</button>
+              <button aria-label={`Увеличить количество «${item.title}»`} onClick={() => changeQty(item.productId, +1)}>+</button>
             </div>
             <span className={styles.sum}>{formatRub(item.price * item.quantity)}</span>
-            <button onClick={() => removeItem(item.productId)} className={styles.remove}>×</button>
+            <button aria-label={`Удалить «${item.title}»`} onClick={() => removeItem(item.productId)} className={styles.remove}>×</button>
           </li>
         ))}
       </ul>
 
-      <div className={styles.totals}>
+      <div className={styles.totals} aria-live="polite">
         <Row label="Сумма без скидки" value={formatRub(totals.subtotal)} />
         {totals.discount > 0 && (
           <Row label={`Скидка ${DISCOUNT_PERCENT}%`} value={"− " + formatRub(totals.discount)} className={styles.discount} />
         )}
-        <Row label="НДС 22%" value={"+ " + formatRub(totals.vat)} />
+        <Row label={`НДС ${VAT_PERCENT}%`} value={"+ " + formatRub(totals.vat)} />
         <Row label="Итого" value={formatRub(totals.total)} className={styles.grand} />
       </div>
 

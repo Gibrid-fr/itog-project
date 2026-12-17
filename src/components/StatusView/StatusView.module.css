@@ -1,4 +1,5 @@
 .view {
+  display: block;
   text-align: center;
   padding: 40px 16px;
   color: var(--color-muted);

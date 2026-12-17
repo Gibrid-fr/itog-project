@@ -1,5 +1,7 @@
 import styles from "./FilterBar.module.css";
 
+const categoryNames = { audio: "Аудио", peripherals: "Периферия", displays: "Мониторы" };
+
 export default function FilterBar({
   search, onSearch,
   category, onCategory, categories,
@@ -9,7 +11,7 @@ export default function FilterBar({
   priceError,
 }) {
   return (
-    <aside className={styles.bar}>
+    <aside className={styles.bar} aria-label="Фильтры каталога">
       <label className={styles.field}>
         <span>Поиск</span>
         <input
@@ -24,7 +26,7 @@ export default function FilterBar({
         <span>Категория</span>
         <select value={category} onChange={(e) => onCategory(e.target.value)}>
           <option value="">Все</option>
-          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+          {categories.map((c) => <option key={c} value={c}>{categoryNames[c] ?? c}</option>)}
         </select>
       </label>
 
@@ -34,6 +36,8 @@ export default function FilterBar({
           <input
             type="number"
             value={priceFrom}
+            aria-invalid={Boolean(priceError)}
+            aria-describedby={priceError ? "price-error" : undefined}
             onChange={(e) => onPriceFrom(e.target.value)}
             min="0"
           />
@@ -43,12 +47,14 @@ export default function FilterBar({
           <input
             type="number"
             value={priceTo}
+            aria-invalid={Boolean(priceError)}
+            aria-describedby={priceError ? "price-error" : undefined}
             onChange={(e) => onPriceTo(e.target.value)}
             min="0"
           />
         </label>
       </div>
-      {priceError && <p className={styles.error}>{priceError}</p>}
+      {priceError && <p id="price-error" role="alert" className={styles.error}>{priceError}</p>}
 
       <label className={styles.checkbox}>
         <input
